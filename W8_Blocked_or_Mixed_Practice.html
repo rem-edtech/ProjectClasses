@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blocked or Mixed?</title>
+<meta name="claude:search" content="A classroom self-experiment where each student practises one set of examples in blocked order and another set in mixed order, then takes a shuffled test on new examples and compares their two scores. Students predict, practise, test and draw a conclusion, with a copyable report. Similar to an interleaving study or a learning-science lab worksheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, clear lab worksheet for university English learners; sibling of the Underwater Target lab.
+   IDEA: a stack of study flashcards laid out on a desk, dealt in blocks or shuffled.
+   PICTURE: the order strip of coloured cards plus the big flashcard you answer.
+   COLOUR and TYPE: deep teal band, three category colours (violet, sea green, coral); Lexend + Atkinson Hyperlegible.
+   LAYOUT: one centred column, stage tabs on top, card in the middle, stacks naturally on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061a24);--ink:light-dark(#0d2530,#e4f1f5);--mut:light-dark(#4c6670,#9ab8c2);--deep:#0b4f6c;--teal:light-dark(#0b4f6c,#5fc2df);--sand:light-dark(#f6ecd0,#2a2516);--line:light-dark(#d5e3e8,#1d3c49);--card:light-dark(#ffffff,#0b2532);--coral:#ff5a3c;--ok:light-dark(#11795a,#53d3a6);--bad:light-dark(#c2361c,#ff8a73)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:10px;border:2px solid var(--teal);background:transparent;padding:8px 16px;font-weight:700;cursor:pointer}
+button.pri{background:var(--deep);border-color:var(--deep);color:#fff}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+textarea{min-height:80px;resize:vertical}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--deep);color:#fff;padding:22px max(4vw,16px) 0}
+.top .in{max-width:860px;margin:auto}
+.top h1{font-size:clamp(30px,4vw,44px)}
+.top p{margin:6px 0 0;max-width:62ch;color:#cfe9f2}
+.tabs{max-width:860px;margin:18px auto 0;display:flex;gap:4px;overflow-x:auto}
+.tabs span{flex:none;border-radius:12px 12px 0 0;color:#cfe9f2;background:#ffffff12;padding:10px 14px;font-weight:700;font-size:15px}
+.tabs span.on{background:var(--bg);color:var(--ink)}.tabs span.done::after{content:" ✓";color:#7fe0bd}
+</style>
+<header class="top"><div class="in">
+  <h1>Blocked or Mixed?</h1>
+  <p>Test Boser's claim that mixing up practice helps you see the deeper structure (<i>Learn Better</i>, pp.149–150). You are the scientist and the subject.</p>
+ </div>
+ <nav class="tabs" id="tabs" aria-label="Progress"></nav>
+</header>
+
+<style>
+.wrap{max-width:860px;margin:auto;padding:24px max(4vw,16px) 56px}
+.lead{color:var(--mut);max-width:62ch}
+.q{display:block;font-weight:700;margin:18px 0 6px}.q small{display:block;font-weight:400;color:var(--mut)}
+.chips{display:flex;flex-direction:column;gap:6px}
+.chips label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:2px solid var(--line);border-radius:10px;cursor:pointer}
+.chips input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--deep)}
+.chips label:has(input:checked){border-color:var(--teal)}
+.tip{background:var(--sand);border-radius:12px;padding:14px 16px;margin-top:14px}
+.tip b{color:var(--teal)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:24px;flex-wrap:wrap}
+.err{color:var(--bad);font-weight:700;min-height:24px;margin:8px 0 0}
+h2{font-size:clamp(26px,3vw,32px)}h2 small{font-size:16px;font-weight:500;color:var(--mut);margin-left:8px}
+h3{font-size:19px;margin:22px 0 8px}
+.c0{--c:light-dark(#5b4fd1,#a9a2f2);--cb:light-dark(#eeedfe,#262158)}.c1{--c:light-dark(#0f7a5e,#5dcaa5);--cb:light-dark(#e1f5ee,#08362c)}.c2{--c:light-dark(#b2441f,#f0997b);--cb:light-dark(#faece7,#3e1a0d)}
+</style>
+<main class="wrap" id="app" aria-live="polite"></main>
+
+<style>
+.strip{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.strip i{width:34px;height:42px;border-radius:7px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font:700 13px Lexend,sans-serif;font-style:normal;color:var(--mut)}
+.strip i.seen{background:var(--cb);border-color:var(--c);color:var(--c)}
+.strip i.cur{border-color:var(--ink);border-width:3px}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;margin:8px 0 18px}
+.key{border-left:5px solid var(--c);background:var(--cb);padding:10px 12px;border-radius:0}
+.key b{color:var(--c);display:block}.key span{font-size:15px}
+.flash{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,34px);box-shadow:0 12px 30px #0b4f6c1f}
+.flash .ex{font:600 clamp(20px,2.6vw,26px)/1.35 Lexend,sans-serif;margin:6px 0 18px}
+.flash .meta{font-size:14px;color:var(--mut);font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
+.opts button{border-color:var(--c);color:var(--ink);text-align:left;background:var(--cb)}
+.opts button.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.opts button.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.opts button:disabled{cursor:default}
+.fb{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--sand)}
+.fb b.y{color:var(--ok)}.fb b.n{color:var(--bad)}
+.badge{display:inline-block;font-size:14px;font-weight:700;padding:3px 10px;border-radius:20px;background:var(--sand);color:var(--teal)}
+.scale{display:flex;gap:6px;flex-wrap:wrap}.scale button{min-width:52px}.scale button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.scale-l{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);max-width:320px}
+</style>
+
+<style>
+.res{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:16px 0}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.5em;gap:12px;align-items:center}
+.bar b{font-family:Lexend,sans-serif}.bar .t{height:26px;border-radius:8px;background:var(--line);overflow:hidden}
+.bar .f{height:100%;border-radius:8px;background:var(--deep)}.bar .f.b{background:var(--mut)}
+.bar span{font:700 20px Lexend,sans-serif;text-align:right;white-space:nowrap}
+.big{font:700 clamp(36px,6vw,56px)/1 Lexend,sans-serif;color:var(--teal);margin:8px 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.facts div{background:var(--sand);border-radius:12px;padding:12px 14px}.facts small{display:block;color:var(--mut);font-weight:700;font-size:14px}
+.rev{list-style:none;padding:0;margin:0}.rev li{border-bottom:1px solid var(--line);padding:10px 0}.rev em{color:var(--bad);font-style:normal;font-weight:700}.rev strong{color:var(--ok)}
+pre.rep{white-space:pre-wrap;background:var(--sand);border-radius:12px;padding:16px;font:15px/1.5 "Atkinson Hyperlegible",sans-serif;max-height:460px;overflow:auto}
+.dlg{margin-top:12px;padding:12px;border:2px solid var(--coral);border-radius:12px}
+</style>
+
+<script>
+{
+const SETS={
+ L:{name:'Learning theories',cats:['Behaviorism','Cognitivism','Constructivism'],
+  def:['Learning is a change in behaviour, shaped by rewards, punishments and repetition.','Learning is how the mind takes in, organises, stores and recalls information.','Learners build their own understanding through experience, exploring and discussion.'],
+  prac:[
+   [0,'A teacher gives a sticker every time a child says “please”.','A reward makes the behaviour happen more often.'],
+   [0,'A language app plays a happy sound and adds points each time you answer correctly.','Points and sounds are rewards that strengthen a response.'],
+   [0,'Students repeat the same verb drill until they can answer without thinking.','Repetition builds an automatic stimulus–response habit.'],
+   [1,'A teacher splits a long phone number into three short chunks so it is easier to remember.','Chunking helps working memory hold more information.'],
+   [1,'Before the lesson, the teacher shows a diagram of how the new topic connects to last week’s topic.','It helps the mind organise new information and link it to what is already stored.'],
+   [1,'A student uses a memory trick to remember the order of the planets.','The trick helps the mind encode and later recall information.'],
+   [2,'Students build a model bridge, test it, and work out why it fell down.','Learners build understanding through their own experience.'],
+   [2,'In small groups, students discuss a problem and agree on their own explanation before the teacher says anything.','Understanding is built together through discussion.'],
+   [2,'Children explore a science museum and form their own ideas about how magnets work.','Learners construct ideas by exploring.']],
+  test:[
+   [0,'A teacher takes away five minutes of break time when students talk during the test.','Punishment makes the behaviour happen less often.'],
+   [0,'A company gives workers a bonus for every 100 sales calls they make.','A reward is used to increase a behaviour.'],
+   [1,'The teacher shows only the key words on each slide so students are not overloaded.','It manages attention and limits load on working memory.'],
+   [1,'A student reviews notes after one day, one week and one month so they move into long-term memory.','It is about storing and retrieving information in memory.'],
+   [2,'Students interview local shop owners and write their own report on how the town has changed.','Learners build knowledge from real experience.'],
+   [2,'Instead of giving the rule, the teacher lets students grow plants in different light and discover what plants need.','Learners discover the idea themselves.']]},
+ G:{name:'Gagné’s learning outcomes',cats:['Verbal information','Intellectual skill','Cognitive strategy'],
+  def:['Knowing that: facts, names and labels you can state.','Knowing how: using rules or concepts to solve a new problem.','Managing your own thinking: ways to plan, check and improve your learning.'],
+  prac:[
+   [0,'Learning that water boils at 100 °C at sea level.','It is a fact you can state.'],
+   [0,'Remembering the names of the bones in the hand.','Names and labels are verbal information.'],
+   [0,'Knowing that “kaisha” means “company” in Japanese.','A word meaning is a fact you can state.'],
+   [1,'Using the past-tense rule to change “walk” into “walked” in a new sentence.','You apply a rule to a new case.'],
+   [1,'Working out the area of a new room using length × width.','You use a rule to solve a problem.'],
+   [1,'Looking at a new animal and deciding if it is a mammal by checking the features of mammals.','You use a concept to classify something new.'],
+   [2,'Making a mind map to organise your ideas before writing an essay.','It is a way to manage your own thinking.'],
+   [2,'Stopping after each page to ask yourself, “Did I understand that?”','You are checking and controlling your own learning.'],
+   [2,'Planning to study the hardest subject first, when your energy is highest.','You are planning how you will learn.']],
+  test:[
+   [0,'Remembering that the chemical symbol for gold is Au.','It is a fact you can state.'],
+   [0,'Learning the year the Tokyo Olympics were first held (1964).','A date is a fact you can state.'],
+   [1,'Changing 3 kilometres into metres using the rule 1 km = 1,000 m.','You apply a rule to a new problem.'],
+   [1,'Using a grammar rule to correct the mistake in a sentence you have never seen.','You use a rule on a new case.'],
+   [2,'Making flashcards and testing yourself instead of re-reading the textbook.','You choose a better way to learn.'],
+   [2,'Noticing you are getting distracted and moving to a quieter place to study.','You are monitoring and managing your own learning.']]}};
+const STAGES=['Predict','Practice 1','Practice 2','Test','Results'];
+const KEY='blocked-mixed-v1';
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(!S||!S.stage)S={stage:'intro',name:'',n:{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+
+function blockedOrder(set){const by=[0,1,2].map(c=>shuf(SETS[set].prac.map((p,i)=>[p[0],i]).filter(p=>p[0]===c).map(p=>p[1])));return shuf([0,1,2]).flatMap(c=>by[c])}
+function mixedOrder(set){const by=[0,1,2].map(c=>shuf(SETS[set].prac.map((p,i)=>[p[0],i]).filter(p=>p[0]===c).map(p=>p[1])));let out=[],last=-1;
+ for(let r=0;r<3;r++){let o=shuf([0,1,2]);if(o[0]===last)o.push(o.shift());out.push(...o.map(c=>by[c][r]));last=o[2]}return out}
+function start(){const lBlocked=Math.random()<.5,first=Math.random()<.5?'L':'G';
+ S.assign={L:lBlocked?'blocked':'mixed',G:lBlocked?'mixed':'blocked'};S.first=first;
+ S.prac={};for(const k of['L','G'])S.prac[k]={order:S.assign[k]==='blocked'?blockedOrder(k):mixedOrder(k),i:0,ans:[]};
+ S.test={order:shuf([...SETS.L.test.map((_,i)=>['L',i]),...SETS.G.test.map((_,i)=>['G',i])]),i:0,ans:[]};S.feel={};S.stage='predict';save();render()}
+const setFor=st=>st==='p1'?S.first:S.first==='L'?'G':'L';
+const stageIdx={intro:-1,predict:0,p1:1,p2:2,test:3,results:4};
+
+function tabs(){const k=stageIdx[S.stage];$('tabs').innerHTML=STAGES.map((t,i)=>`<span class="${i===k?'on':i<k?'done':''}">${t}</span>`).join('')}
+const radio=(k,opts)=>`<div class="chips">${opts.map(o=>`<label><input type="radio" name="${k}" data-k="${k}" value="${esc(o)}" ${S.n[k]===o?'checked':''}><span>${o}</span></label>`).join('')}</div>`;
+const ta=(k,q,hint,ph)=>`<label class="q" for="f_${k}">${q}${hint?`<small>${hint}</small>`:''}</label><textarea id="f_${k}" data-k="${k}" placeholder="${esc(ph)}">${esc(S.n[k])}</textarea>`;
+
+function render(){if(S.stage==='test'&&S.test.i>=S.test.order.length){S.stage='results';save()}tabs();const a=$('app');let h='';
+ if(S.stage==='intro'){h=`<h2>How this works</h2>
+  <p class="lead">Boser says “the ultimate crime is practicing the same thing multiple times in a row” (p.150). Is that true for you? Let’s test it.</p>
+  <div class="tip"><b>The experiment.</b> You will practise two sets of examples. The computer will give you <b>one set in blocks</b> (all of type A, then all of B, then all of C) and the <b>other set mixed</b> (A, C, B, B, A…). Then you take one test with <b>new examples</b> from both sets. You compare your two scores.</div>
+  <p class="lead">It takes about 20 minutes. Your answers stay in this browser.</p>
+  <label class="q" for="nm">Your name or student number</label><input id="nm" type="text" data-k="name" value="${esc(S.name)}" autocomplete="name">
+  <div class="nav"><span></span><button class="pri" type="button" data-act="start">Start</button></div>`}
+ if(S.stage==='predict'){h=`<h2>Predict<small>Develop a theory</small></h2>
+  <p class="lead">Scientists write their prediction before they collect data, so they cannot change it afterwards.</p>
+  <span class="q">Which practice will help you score higher on the test?</span>${radio('pred',['Blocked practice','Mixed practice','No difference'])}
+  ${ta('predWhy','Why do you think so?','','I think blocked practice will help more because…')}
+  <p class="err" id="err"></p><div class="nav"><span></span><button class="pri" type="button" data-act="toP1">Start practice →</button></div>`}
+ if(S.stage==='p1'||S.stage==='p2')h=practice(setFor(S.stage));
+ if(S.stage==='test')h=test();
+ if(S.stage==='results')h=results();
+ a.innerHTML=h;if(S.stage==='results'&&$('rep'))$('rep').textContent=report()}
+
+function practice(k){const set=SETS[k],P=S.prac[k],num=S.stage==='p1'?1:2,mode=S.assign[k];
+ if(P.i>=9)return`<h2>Practice ${num} done<small>${set.name}</small></h2>
+  <p class="lead">Before you go on: how did this practice feel?</p>
+  <span class="q">How easy did this practice feel?</span>
+  <div class="scale" role="group">${[1,2,3,4,5].map(v=>`<button type="button" data-feel="${v}" aria-pressed="${S.feel[k]===v}">${v}</button>`).join('')}</div>
+  <div class="scale-l"><span>1 = very hard</span><span>5 = very easy</span></div>
+  <p class="err" id="err"></p><div class="nav"><span></span><button class="pri" type="button" data-act="afterPrac">${num===1?'Next: practice 2':'Next: the test'} →</button></div>`;
+ const id=P.order[P.i],[cat,ex,why]=set.prac[id],ans=P.ans[P.i];
+ return`<h2>Practice ${num} of 2<small>${set.name}</small></h2>
+  <p><span class="badge">Your order for this set: ${mode==='blocked'?'Blocked (same type in a row)':'Mixed (types shuffled)'}</span></p>
+  <div class="strip" aria-label="Card ${P.i+1} of 9">${P.order.map((o,j)=>{const c=set.prac[o][0],seen=j<P.i||(j===P.i&&ans!=null);return`<i class="c${c} ${seen?'seen':''} ${j===P.i?'cur':''}">${seen?set.cats[c][0]+(set.cats[c].slice(0,2)==='Co'&&k==='L'?set.cats[c][2]:''):j+1}</i>`}).join('')}</div>
+  <div class="keys">${set.cats.map((c,i)=>`<div class="key c${i}"><b>${c}</b><span>${set.def[i]}</span></div>`).join('')}</div>
+  <div class="flash"><div class="meta">Card ${P.i+1} of 9 · Which type is this?</div><p class="ex">${ex}</p>
+   <div class="opts">${set.cats.map((c,i)=>`<button type="button" class="c${i} ${ans!=null?(i===cat?'right':i===ans?'wrong':''):''}" data-pick="${i}" ${ans!=null?'disabled':''}>${c}</button>`).join('')}</div>
+   ${ans!=null?`<div class="fb"><b class="${ans===cat?'y':'n'}">${ans===cat?'Correct.':'Not quite. It is '+set.cats[cat]+'.'}</b> ${why}</div>
+   <div class="nav"><span></span><button class="pri" type="button" data-act="nextCard" id="nextBtn">Next card →</button></div>`:''}</div>`}
+
+function test(){const T=S.test;if(T.i>=T.order.length){S.stage='results';save();return results()}
+ const[k,id]=T.order[T.i],set=SETS[k],[,ex]=set.test[id];
+ return`<h2>Test<small>Check the learning</small></h2>
+  <p class="lead">These are new examples. There is no feedback until the end, and no definitions. Do your best.</p>
+  <div class="strip">${T.order.map((_,j)=>`<i class="${j<T.i?'c1 seen':''} ${j===T.i?'cur':''}">${j+1}</i>`).join('')}</div>
+  <div class="flash"><div class="meta">Question ${T.i+1} of ${T.order.length} · ${set.name}</div><p class="ex">${ex}</p>
+   <div class="opts">${set.cats.map((c,i)=>`<button type="button" class="c${i}" data-tpick="${i}">${c}</button>`).join('')}</div></div>`}
+
+function scores(){const sc={L:0,G:0};S.test.order.forEach(([k,id],j)=>{if(S.test.ans[j]===SETS[k].test[id][0])sc[k]++});
+ const b=S.assign.L==='blocked'?'L':'G',m=b==='L'?'G':'L';return{b:sc[b],m:sc[m],bk:b,mk:m,n:6}}
+function code(){const s=scores(),d=s.m-s.b;return d>0?`M+${d}`:d<0?`B+${-d}`:'Tie'}
+function results(){const s=scores(),d=s.m-s.b,win=d>0?'Mixed':d<0?'Blocked':'Neither';
+ const predOk=S.n.pred&&((d>0&&S.n.pred.startsWith('Mixed'))||(d<0&&S.n.pred.startsWith('Blocked'))||(d===0&&S.n.pred.startsWith('No')));
+ const wrong=S.test.order.map(([k,id],j)=>({k,id,a:S.test.ans[j]})).filter(r=>r.a!==SETS[r.k].test[r.id][0]);
+ return`<h2>Your result<small>Come to a conclusion</small></h2>
+  <div class="res">
+   <div class="bar"><b>Mixed</b><div class="t"><div class="f" style="width:${s.m/6*100}%"></div></div><span>${s.m}/6</span></div>
+   <div class="bar"><b>Blocked</b><div class="t"><div class="f b" style="width:${s.b/6*100}%"></div></div><span>${s.b}/6</span></div>
+  </div>
+  <p class="big">${d===0?'A tie':win+' won by '+Math.abs(d)}</p>
+  <div class="facts">
+   <div><small>Your prediction</small>${esc(S.n.pred||'(none)')} ${S.n.pred?(predOk?'✓ matched your data':'✗ did not match your data'):''}</div>
+   <div><small>How easy it felt (1–5)</small>Blocked: ${S.feel[s.bk]||'–'} · Mixed: ${S.feel[s.mk]||'–'}</div>
+   <div><small>Tell your teacher this code</small><b style="font:700 24px Lexend,sans-serif">${code()}</b></div>
+  </div>
+  <p class="lead">Your blocked set was <b>${SETS[s.bk].name}</b> and your mixed set was <b>${SETS[s.mk].name}</b>.</p>
+  <h3>Think like a scientist</h3>
+  ${ta('c1','Was your prediction supported by your data?','Use your two scores.','My prediction was… My data showed…')}
+  ${ta('c2','Look at the class results on the board. What does the whole class show?','Your result is only one person.','In our class, mixed won for … students and …')}
+  ${ta('c3','Is this enough to be sure? What would make the result stronger?','Think about how many people, how many questions, and when the test happens.','It is not enough because…')}
+  ${ta('c4','Which practice felt easier? Which worked better? Why might they be different?','','Blocked felt easier, but…')}
+  ${ta('c5','How will you change the way you study?','','For my next test, I will…')}
+  <h3>Questions you missed</h3>
+  ${wrong.length?`<ul class="rev">${wrong.map(r=>{const t=SETS[r.k].test[r.id];return`<li>${t[1]}<br><em>You: ${SETS[r.k].cats[r.a]}</em> · <strong>Answer: ${SETS[r.k].cats[t[0]]}</strong>. ${t[2]}</li>`}).join('')}</ul>`:'<p class="lead">None. Perfect score.</p>'}
+  <h3>Your report</h3><pre class="rep" id="rep"></pre>
+  <div class="nav"><button type="button" data-act="reset">Start over</button><button class="pri" type="button" data-act="copy">Copy report</button></div>
+  <p class="lead" id="copyMsg" aria-live="polite"></p><div id="dlg"></div>`}
+function report(){const s=scores(),n=S.n;return`BLOCKED OR MIXED? PRACTICE EXPERIMENT
+Name: ${S.name||'(not given)'}
+
+PREDICTION: ${n.pred||'-'}
+Why: ${n.predWhy||'-'}
+
+DATA
+Mixed practice (${SETS[s.mk].name}): ${s.m}/6
+Blocked practice (${SETS[s.bk].name}): ${s.b}/6
+Class code: ${code()}
+How easy it felt (1-5): blocked ${S.feel[s.bk]||'-'}, mixed ${S.feel[s.mk]||'-'}
+
+CONCLUSION
+Prediction supported? ${n.c1||'-'}
+Class results: ${n.c2||'-'}
+Is it enough? ${n.c3||'-'}
+Felt easier vs worked better: ${n.c4||'-'}
+How I will study: ${n.c5||'-'}`}
+
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const act=t.dataset.act;
+ if(act==='start'){start();return}
+ if(act==='toP1'){if(!S.n.pred){$('err').textContent='Choose a prediction first.';return}S.stage='p1';save();render();scrollTo({top:0})}
+ if(t.dataset.pick!=null){const k=setFor(S.stage),P=S.prac[k];P.ans[P.i]=+t.dataset.pick;save();render();$('nextBtn')?.focus()}
+ if(act==='nextCard'){const P=S.prac[setFor(S.stage)];P.i++;save();render()}
+ if(t.dataset.feel){S.feel[setFor(S.stage)]=+t.dataset.feel;save();render()}
+ if(act==='afterPrac'){if(!S.feel[setFor(S.stage)]){$('err').textContent='Choose a number from 1 to 5 first.';return}S.stage=S.stage==='p1'?'p2':'test';save();render();scrollTo({top:0})}
+ if(t.dataset.tpick!=null){S.test.ans[S.test.i]=+t.dataset.tpick;S.test.i++;save();render()}
+ if(act==='copy'){navigator.clipboard.writeText(report()).then(()=>$('copyMsg').textContent='Copied. Paste it into your assignment.',()=>$('copyMsg').textContent='Copy did not work here. Select the report text and copy it.')}
+ if(act==='reset')$('dlg').innerHTML='<div class="dlg"><p>Delete your answers and start a new experiment?</p><button type="button" class="pri" data-act="yes">Yes, start over</button> <button type="button" data-act="no">Cancel</button></div>';
+ if(act==='no')$('dlg').innerHTML='';
+ if(act==='yes'){const nm=S.name;S={stage:'intro',name:nm,n:{}};save();render();scrollTo({top:0})}
+});
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;if(k==='name')S.name=e.target.value;else S.n[k]=e.target.value;save();if($('err'))$('err').textContent='';if($('rep'))$('rep').textContent=report()});
+render();
+}
+</script>
+</body>
+</html>
