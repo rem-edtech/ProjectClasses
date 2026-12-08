@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Underwater Target</title>
+<meta name="claude:search" content="An interactive classroom lab where students throw darts at a target under water and work through the scientific process: observe the evidence, develop a theory, test it, and come to a conclusion. A side-view water tank simulation with depth, water and camera controls, a data log, a transfer challenge and a copyable lab report. Similar to a virtual science lab or refraction experiment worksheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly, clear lab worksheet for university English learners.
+   IDEA: a lab notebook page clipped beside a glass water tank (Judd's dart study).
+   PICTURE: the live side-view tank where students throw darts; the target lies.
+   COLOUR and TYPE: deep water teal leads, sand support, coral darts as accent; Lexend + Atkinson Hyperlegible.
+   LAYOUT: step tabs, then tank (left) and step notebook (right); data log under tank; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061a24);--ink:light-dark(#0d2530,#e4f1f5);--mut:light-dark(#4c6670,#9ab8c2);--deep:#0b4f6c;--teal:light-dark(#0b4f6c,#5fc2df);--sand:light-dark(#f6ecd0,#2a2516);--line:light-dark(#d5e3e8,#1d3c49);--card:light-dark(#ffffff,#0b2532);--coral:#ff5a3c;--ok:light-dark(#11795a,#53d3a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button,input,textarea,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:10px;border:2px solid var(--teal);background:transparent;padding:8px 16px;font-weight:700;cursor:pointer}
+button.pri{background:var(--deep);border-color:var(--deep);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+textarea{min-height:84px;resize:vertical}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--deep);color:#fff;padding:22px max(4vw,16px) 0}
+.top .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(30px,4vw,44px)}
+.top p{margin:6px 0 0;max-width:62ch;color:#cfe9f2}
+.who{display:flex;gap:8px;align-items:center}.who label{font-size:14px;color:#cfe9f2}.who input{width:210px;background:#ffffff14;border-color:#ffffff40;color:#fff}
+.tabs{max-width:1240px;margin:18px auto 0;display:flex;gap:4px;overflow-x:auto}
+.tabs button{flex:none;border:0;border-radius:12px 12px 0 0;color:#cfe9f2;background:#ffffff12;padding:10px 16px;text-align:left;line-height:1.2}
+.tabs button small{display:block;font-weight:400;font-size:13px;opacity:.85}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tabs button.done span::after{content:" ✓";color:#7fe0bd}
+</style>
+<header class="top">
+  <div class="in">
+    <div>
+      <h1>The Underwater Target</h1>
+      <p>A virtual version of Charles Judd's dart experiment (<i>Learn Better</i>, p.142). Use the four steps of the scientific process from p.153 to find out why the darts miss.</p>
+    </div>
+    <div class="who"><label for="nm">Your name</label><input id="nm" type="text" autocomplete="name" placeholder="Name / student number"></div>
+  </div>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+</header>
+
+<style>
+.main{max-width:1240px;margin:auto;padding:22px max(4vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;aspect-ratio:120/98;border-radius:14px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 10px 30px #0b4f6c26;touch-action:manipulation}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.status{min-height:28px;margin:10px 0 0;font-weight:700;color:var(--teal)}
+.status.hit{color:var(--ok)}.status.miss{color:var(--coral)}
+.ctrl{display:flex;flex-wrap:wrap;gap:14px 22px;margin-top:12px;padding:14px;border-radius:12px;background:var(--sand)}
+.ctrl[hidden]{display:none}
+.grp{display:flex;flex-direction:column;gap:6px}.grp>span{font-size:14px;color:var(--mut);font-weight:700}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{min-width:56px;padding:6px 12px;border-width:2px}
+.seg button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+</style>
+<main class="main">
+<section>
+  <div class="fig" id="fig"><canvas id="cv" aria-label="Side view of a water tank with a target under the water. Click to throw a dart."></canvas></div>
+<style>
+.live{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px;background:var(--card);border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.live th{font-size:13px;color:var(--mut);text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}
+.live td{padding:6px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.live tr:last-child td{border-bottom:0;font-weight:700;color:var(--teal)}
+.live td:first-child{color:var(--mut);font-weight:700}
+.moved{margin:6px 0 0;font-size:15px;color:var(--mut)}.moved b{color:var(--ink)}
+</style>
+  <table class="live" aria-live="off"><thead><tr><th></th><th>Distance from you</th><th>Height / depth</th></tr></thead>
+   <tbody><tr><td>Target (as you see it)</td><td id="lt1"></td><td id="lt2"></td></tr>
+   <tr><td>Your aim</td><td id="la1"></td><td id="la2"></td></tr>
+   <tr><td>Difference</td><td colspan="2" id="ld"></td></tr></tbody></table>
+  <p class="moved" id="moved"></p>
+  <p class="status" id="status" aria-live="polite"></p>
+  <div class="ctrl" id="ctrl" hidden>
+    <div class="grp"><span>Target depth</span><div class="seg" id="depthSeg"></div></div>
+    <div class="grp"><span>Water</span><div class="seg" id="waterSeg"></div></div>
+    <div class="grp"><span>Underwater camera</span><div class="seg" id="camSeg"></div></div>
+    <div class="grp"><span>Target position</span><button id="moveBtn" type="button">Move target</button></div>
+    <div class="grp" id="rayGrp" hidden><span>Light path</span><div class="seg" id="raySeg"></div></div>
+  </div>
+
+<style>
+.log{margin-top:22px}.log h3{font-size:20px;margin-bottom:8px}
+.log table{width:100%;border-collapse:collapse;font-size:15px}
+.log th{text-align:left;font-size:13px;color:var(--mut);border-bottom:2px solid var(--line);padding:6px 8px}
+.log td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top}
+.log td.r{white-space:nowrap}.log .h{color:var(--ok);font-weight:700}.log .m{color:var(--coral);font-weight:700}
+.empty{color:var(--mut);font-style:italic}
+.scroll{overflow-x:auto;max-height:340px;overflow-y:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+  <div class="log">
+    <h3>Data log</h3>
+    <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Step</th><th>Depth</th><th>Water</th><th>Camera</th><th>Target</th><th>Where you aimed (vs. the target you saw)</th><th>Result</th></tr></thead><tbody id="logBody"></tbody></table></div>
+    <p class="empty" id="logEmpty">No throws yet. Click in the tank to throw a dart.</p>
+  </div>
+</section>
+
+<style>
+.note{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:22px}
+.note h2{font-size:clamp(26px,3vw,32px)}.note h2 small{font-size:16px;font-weight:500;color:var(--mut);margin-left:8px}
+.note h3{font-size:18px;margin:20px 0 6px}
+.note p,.note li{max-width:62ch}.note .lead{color:var(--mut);margin:8px 0 0}
+.q{display:block;font-weight:700;margin:18px 0 6px}.q small{display:block;font-weight:400;color:var(--mut)}
+.chips{display:flex;flex-direction:column;gap:6px}
+.chips label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:2px solid var(--line);border-radius:10px;cursor:pointer}
+.chips input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--deep)}
+.chips label:has(input:checked){border-color:var(--teal)}
+.meter{display:flex;gap:6px;margin-top:10px}.meter i{flex:1;height:8px;border-radius:4px;background:var(--line)}.meter i.on{background:var(--coral)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:24px;flex-wrap:wrap}
+.tip{background:var(--sand);border-radius:12px;padding:12px 14px;margin-top:14px}
+.tip b{color:var(--teal)}
+.science{border-left:5px solid var(--coral);padding:4px 0 4px 16px;margin-top:16px}
+.big{font:700 clamp(34px,5vw,48px)/1 Lexend,sans-serif;color:var(--teal)}
+pre.rep{white-space:pre-wrap;background:var(--sand);border-radius:12px;padding:16px;font:15px/1.5 "Atkinson Hyperlegible",sans-serif;max-height:520px;overflow:auto}
+.recap{background:var(--sand);border-radius:12px;padding:6px 16px 14px;margin-top:14px}.recap h3{margin-top:12px}.recap p{margin:8px 0}
+.dlg{margin-top:12px;padding:12px;border:2px solid var(--coral);border-radius:12px}
+</style>
+<section class="note" id="panel" aria-live="polite"></section>
+</main>
+
+<script>
+{
+const KEY='underwater-target-v1';
+const STEPS=[
+ {t:'1. Observe',j:'観察 · Look at the evidence'},
+ {t:'2. Theory',j:'仮説 · Develop a theory'},
+ {t:'3. Test',j:'検証 · Test the theory'},
+ {t:'4. Conclude',j:'結論 · Come to a conclusion'},
+ {t:'Report',j:'レポート · Copy and submit'}];
+const N=1.33,EH=45,FLOOR=41,R=3;
+const blank={name:'',step:0,test:{depth:20,water:true,cam:false},rays:false,revealed:false,throws:[],
+ ch:{on:false,n:0,hits:0,done:false},n:{}};
+let S;try{S=Object.assign(structuredClone(blank),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=structuredClone(blank)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let xt=rnd(),prevXt=null,marks=[],fly=null,hover=null,lastAim=null,splash=null;
+function setXt(v){prevXt=xt;xt=v;marks=[];updLive();draw()}
+function rnd(){return Math.round(55+Math.random()*40)}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function cond(){
+ if(S.step<=1)return{depth:20,water:true,cam:false};
+ if(S.ch.on)return{depth:35,water:true,cam:false};
+ return S.test;
+}
+function surf(x,d){let a=0.001,b=x;for(let i=0;i<50;i++){const s=(a+b)/2,f=s/Math.hypot(s,EH)-N*(x-s)/Math.hypot(x-s,d);if(f<0)a=s;else b=s}return(a+b)/2}
+function app(x,d,water){if(!water||d<=0)return{x,y:-d};const s=surf(x,d);return{x,y:EH*(1-x/s),s}}
+
+/* ---------- canvas ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d');let W=0,H=0;
+const X=x=>(x+8)/120*W,Y=y=>(50-y)/98*H,cm=()=>W/120;
+function size(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);draw()}
+const ro=new ResizeObserver(size);ro.observe($('fig'));
+
+function draw(){
+ if(!W)return;const c=cond(),u=cm();
+ let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#cfeaf3');g.addColorStop(1,'#f3fafc');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // poolside wall + tower
+ ctx.fillStyle='#c9d6da';ctx.fillRect(0,Y(5),X(30),H-Y(5));ctx.fillStyle='#b5c5ca';for(let y=5;y>-50;y-=6)ctx.fillRect(0,Y(y),X(30),1.5);
+ ctx.fillStyle='#8a6a45';ctx.fillRect(X(1),Y(33),cm()*1.4,Y(5)-Y(33));ctx.fillRect(X(-6),Y(33),cm()*1.4,Y(5)-Y(33));
+ // deck + person
+ ctx.fillStyle='#8a6a45';ctx.fillRect(X(-8),Y(33),X(10)-X(-8),u*1.6);
+ ctx.strokeStyle='#18323c';ctx.lineWidth=u*0.9;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(X(-3),Y(40));ctx.lineTo(X(-3),Y(33.5));ctx.moveTo(X(-3),Y(39));ctx.lineTo(X(2),Y(42));ctx.stroke();
+ ctx.fillStyle='#18323c';ctx.beginPath();ctx.arc(X(-2),Y(45),u*2.6,0,7);ctx.fill();
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(X(0),Y(EH),u*0.7,0,7);ctx.fill();
+ // tank
+ const tx0=X(30),tx1=X(113),ty0=Y(5),ty1=Y(-45);
+ if(c.water){g=ctx.createLinearGradient(0,Y(0),0,ty1);g.addColorStop(0,'#3fa7c9cc');g.addColorStop(1,'#0b4f6ce6');ctx.fillStyle=g;ctx.fillRect(tx0,Y(0),tx1-tx0,ty1-Y(0));}
+ else{ctx.fillStyle='#e6f2f5';ctx.fillRect(tx0,ty0,tx1-tx0,ty1-ty0)}
+ ctx.fillStyle='#e9d8a6';ctx.fillRect(tx0,Y(-FLOOR),tx1-tx0,ty1-Y(-FLOOR));
+ ctx.strokeStyle='#5c7a85';ctx.lineWidth=Math.max(2,u*0.6);ctx.strokeRect(tx0,ty0,tx1-tx0,ty1-ty0);
+ if(c.water){ctx.strokeStyle='#ffffffb0';ctx.lineWidth=2;ctx.beginPath();for(let x=30;x<=113;x+=1){const y=Y(0)+Math.sin(x*.7+t0/500)*u*.25;x==30?ctx.moveTo(X(x),y):ctx.lineTo(X(x),y)}ctx.stroke()}
+ // ruler
+ ctx.fillStyle=c.water?'#ffffff':'#3d5b66';ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=1.5;ctx.font=`${Math.max(11,u*2.1)}px Atkinson Hyperlegible,sans-serif`;ctx.textBaseline='middle';
+ for(let d=10;d<=40;d+=10){ctx.beginPath();ctx.moveTo(X(30),Y(-d));ctx.lineTo(X(33),Y(-d));ctx.stroke();ctx.fillText(d+' cm',X(34),Y(-d))}
+ // stick clue
+ const sk=t=>({x:96+10*t,y:14-44*t});
+ ctx.strokeStyle='#7a4b22';ctx.lineWidth=u*1.1;ctx.beginPath();
+ for(let i=0;i<=40;i++){const p=sk(i/40);const q=p.y<0?app(p.x,-p.y,c.water):p;i?ctx.lineTo(X(q.x),Y(q.y)):ctx.moveTo(X(q.x),Y(q.y))}ctx.stroke();
+ if(c.cam&&c.water){ctx.setLineDash([u,u]);ctx.lineWidth=2;ctx.strokeStyle='#ffe066';ctx.beginPath();ctx.moveTo(X(99.2),Y(0));ctx.lineTo(X(106),Y(-30));ctx.stroke();ctx.setLineDash([])}
+ // horizontal ruler: distance from thrower
+ ctx.fillStyle='#18323c';ctx.strokeStyle='#18323c';ctx.textAlign='center';ctx.textBaseline='bottom';
+ for(let x=40;x<=100;x+=10){ctx.beginPath();ctx.moveTo(X(x),Y(5));ctx.lineTo(X(x),Y(7));ctx.stroke();ctx.fillText(x+' cm',X(x),Y(7.3))}
+ ctx.textAlign='start';ctx.textBaseline='middle';
+ ctx.fillStyle='#ff5a3c';ctx.beginPath();ctx.moveTo(X(xt),Y(4.6));ctx.lineTo(X(xt)-u*1.2,Y(2.6));ctx.lineTo(X(xt)+u*1.2,Y(2.6));ctx.fill();
+ // target: apparent
+ const a=app(xt,c.depth,c.water),fb=app(xt,FLOOR,c.water);
+ drawTarget(a.x,a.y,fb.y,false);
+ if(c.cam&&c.water){drawTarget(xt,-c.depth,-FLOOR,true);if(!(S.revealed&&S.rays))label('camera: real position',X(xt)+u*4,Y(-c.depth)+u*3,'#ffe066')}
+ // rays
+ if(S.revealed&&S.rays&&c.water){const s=a.s;ctx.lineWidth=2.5;ctx.strokeStyle='#ffd23f';ctx.beginPath();ctx.moveTo(X(xt),Y(-c.depth));ctx.lineTo(X(s),Y(0));ctx.lineTo(X(0),Y(EH));ctx.stroke();
+  ctx.setLineDash([u*1.2,u]);ctx.beginPath();ctx.moveTo(X(s),Y(0));ctx.lineTo(X(a.x),Y(a.y));ctx.stroke();ctx.setLineDash([]);
+  label('light bends here',X(s)-u*2,Y(0)-u*3,'#7a5c00',true);
+  label('where it looks',X(a.x)+u*5,Y(a.y),'#ffffff');label('where it really is',X(xt)+u*5,Y(-c.depth)+u*2,'#ffd23f')}
+ // aim line
+ if(hover&&!fly){ctx.setLineDash([4,6]);ctx.strokeStyle='#18323c88';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(X(0),Y(EH));ctx.lineTo(X(hover.x),Y(hover.y));ctx.stroke();ctx.setLineDash([])}
+ // stuck darts
+ const seen=m=>m.y<0&&c.water?app(m.x,-m.y,true):m;
+ for(const m of marks){const q=seen(m);dart(q.x,q.y,m.dx,m.dy,m.hit?'#11c48a':'#ff5a3c')}
+ if(fly){const q=seen(fly);dart(q.x,q.y,fly.dx,fly.dy,'#ff5a3c')}
+ if(splash){ctx.strokeStyle=`rgba(255,255,255,${1-splash.k})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(X(splash.x),Y(0),u*(1+splash.k*5),u*(.4+splash.k*1.2),0,0,7);ctx.stroke()}
+}
+function drawTarget(x,y,fy,ghost){
+ const u=cm();ctx.save();if(ghost){ctx.setLineDash([u*.8,u*.6]);ctx.strokeStyle='#ffe066';ctx.lineWidth=2}
+ if(ghost){ctx.beginPath();ctx.moveTo(X(x),Y(y));ctx.lineTo(X(x),Y(fy));ctx.stroke();ctx.beginPath();ctx.ellipse(X(x),Y(y),R*u,u*.9,0,0,7);ctx.stroke()}
+ else{ctx.fillStyle='#5c6b70';ctx.fillRect(X(x)-u*.6,Y(y),u*1.2,Y(fy)-Y(y));
+  [[R,'#ff5a3c'],[R*.66,'#ffffff'],[R*.33,'#ff5a3c']].forEach(([r,col])=>{ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(X(x),Y(y),r*u,r*u*.3,0,0,7);ctx.fill()})}
+ ctx.restore()}
+function label(t,x,y,col,dark){ctx.font=`700 ${Math.max(12,cm()*2.1)}px Atkinson Hyperlegible,sans-serif`;ctx.textBaseline='middle';const w=ctx.measureText(t).width;
+ x=Math.min(x,W-w-6);ctx.fillStyle=dark?'#fff8d6ee':'#0b2532cc';ctx.fillRect(x-4,y-11,w+8,22);ctx.fillStyle=dark?'#5a4300':col;ctx.fillText(t,x,y)}
+function dart(x,y,dx,dy,col){const u=cm(),l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;ctx.strokeStyle=col;ctx.lineWidth=u*.55;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(X(x-ux*5),Y(y-uy*5));ctx.lineTo(X(x),Y(y));ctx.stroke();
+ ctx.fillStyle='#18323c';ctx.beginPath();ctx.moveTo(X(x-ux*5),Y(y-uy*5));ctx.lineTo(X(x-ux*6.5-uy*1.2),Y(y-uy*6.5+ux*1.2));ctx.lineTo(X(x-ux*6.5+uy*1.2),Y(y-uy*6.5-ux*1.2));ctx.fill()}
+let t0=0;(function loop(t){t0=t;if(cond().water&&!matchMedia('(prefers-reduced-motion:reduce)').matches)draw();requestAnimationFrame(loop)})(0);
+
+/* ---------- throwing ---------- */
+function toCm(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/W*120-8,y:50-(e.clientY-r.top)/H*98}}
+cv.addEventListener('pointermove',e=>{const p=toCm(e);hover=p.x>12&&p.y<40?p:null;updLive();draw()});
+cv.addEventListener('pointerleave',()=>{hover=null;updLive();draw()});
+cv.addEventListener('click',e=>{
+ if(fly)return;const p=toCm(e);if(p.x<12||p.y>=40){status('Click inside the tank, where you want the dart to go.','');return}
+  const c=cond(),k=(EH+c.depth)/(EH-p.y),lx=p.x*k,miss=lx-xt,hit=Math.abs(miss)<=R;
+ const kf=(EH+FLOOR)/(EH-p.y);let ex=hit?lx:p.x*kf,ey=hit?-c.depth:-FLOOR;if(ex>112){ey=EH-(EH-p.y)*112/p.x;ex=112}
+ const a=app(xt,c.depth,c.water);
+ lastAim=p;updLive();
+ const rec={tx:xt,i:S.throws.length+1,step:S.ch.on?'Challenge':STEPS[Math.min(S.step,3)].t.slice(3),depth:c.depth,water:c.water,cam:c.cam,adx:Math.round(p.x-a.x),ady:Math.round(p.y-a.y),miss:Math.round(miss),hit};
+ const dx=p.x,dy=p.y-EH,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const fin=()=>{fly=null;marks.push({x:ex,y:ey,dx,dy,hit});S.throws.push(rec);
+  if(S.ch.on){S.ch.n++;if(hit)S.ch.hits++;if(S.ch.n>=3){S.ch.on=false;S.ch.done=true}}
+  save();status(hit?'Hit! 命中':`Miss: the dart landed ${Math.abs(rec.miss)} cm ${rec.miss>0?'too far (right of the target)':'too near (left of the target)'}.`,hit?'hit':'miss');
+  renderLog();if(S.step===0||S.ch.on)setTimeout(()=>setXt(rnd()),900);renderPanel();draw()};
+ if(reduce){fin();return}
+ let t=0;const L=Math.hypot(ex,ey-EH);const step=()=>{const y=EH+(ey-EH)*t;t+=(y>0?1.6:.55)/L;if(t>=1){fin();return}
+  const x=ex*t,yy=EH+(ey-EH)*t;if(yy<0&&!splash&&c.water&&fly&&fly.y>=0)splash={x,k:0};fly={x,y:yy,dx,dy};
+  if(splash){splash.k+=.05;if(splash.k>=1)splash=null}draw();requestAnimationFrame(step)};
+ fly={x:0,y:EH,dx,dy};step();
+});
+function status(t,cls){const s=$('status');s.textContent=t;s.className='status '+(cls||'')}
+
+/* ---------- log ---------- */
+function diffText(dx,dy){dx=Math.round(dx);dy=Math.round(dy);if(!dx&&!dy)return'Right on the target';
+ const h=dx?`${Math.abs(dx)} cm ${dx<0?'left of':'right of'} target`:'0 cm left/right',v=dy?`${Math.abs(dy)} cm ${dy<0?'lower':'higher'}`:'same height';return h+', '+v}
+const aimText=r=>diffText(r.adx,r.ady);
+const hd=y=>{y=Math.round(y);return y>0?`${y} cm above water`:y<0?`${-y} cm deep`:'at the surface'};
+function updLive(){const c=cond(),a=app(xt,c.depth,c.water),p=hover||lastAim;
+ $('lt1').textContent=`${xt} cm`;$('lt2').textContent=hd(a.y);
+ $('la1').textContent=p?`${Math.round(p.x)} cm`:'—';$('la2').textContent=p?hd(p.y):'—';
+ $('ld').textContent=p?diffText(p.x-a.x,p.y-a.y):'Move the pointer over the tank to aim';
+ const m=prevXt==null?0:xt-prevXt;$('moved').innerHTML=prevXt==null?'Target position is marked by the red arrow on the ruler.':m?`Target moved <b>${Math.abs(m)} cm ${m>0?'right':'left'}</b> (from ${prevXt} cm to ${xt} cm).`:`Target did not move (still at ${xt} cm).`}
+const resText=r=>r.hit?'HIT':`Miss · ${Math.abs(r.miss)} cm too ${r.miss>0?'far':'near'}`;
+function renderLog(){$('logBody').innerHTML=S.throws.slice().reverse().map(r=>`<tr><td data-l="#">${r.i}</td><td data-l="Step">${r.step}</td><td data-l="Depth" class="r">${r.depth} cm</td><td data-l="Water">${r.water?'Full':'Empty'}</td><td data-l="Camera">${r.cam?'On':'Off'}</td><td data-l="Target" class="r">${r.tx!=null?r.tx+' cm':'—'}</td><td data-l="Aimed">${aimText(r)}</td><td data-l="Result" class="r ${r.hit?'h':'m'}">${resText(r)}</td></tr>`).join('');$('logEmpty').hidden=S.throws.length>0}
+
+/* ---------- controls ---------- */
+function seg(id,opts,get,set){$(id).innerHTML=opts.map(([v,l])=>`<button type="button" aria-pressed="${get()===v}" data-v="${v}">${l}</button>`).join('');
+ $(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=opts.find(o=>String(o[0])===b.dataset.v);set(o[0]);marks=[];save();renderCtrl();updLive();draw()}}
+function renderCtrl(){
+ const show=S.step>=2&&!S.ch.on;$('ctrl').hidden=!show;if(!show)return;
+ seg('depthSeg',[[10,'10 cm'],[20,'20 cm'],[30,'30 cm'],[40,'40 cm']],()=>S.test.depth,v=>S.test.depth=v);
+ seg('waterSeg',[[true,'Full'],[false,'Empty']],()=>S.test.water,v=>S.test.water=v);
+ seg('camSeg',[[false,'Off'],[true,'On']],()=>S.test.cam,v=>S.test.cam=v);
+ $('rayGrp').hidden=!S.revealed;seg('raySeg',[[false,'Hide'],[true,'Show']],()=>S.rays,v=>S.rays=v)}
+$('moveBtn').onclick=()=>setXt(rnd());
+
+/* ---------- notebook panel ---------- */
+const ta=(k,q,hint,ph)=>`<label class="q" for="f_${k}">${q}${hint?`<small>${hint}</small>`:''}</label><textarea id="f_${k}" data-k="${k}" placeholder="${esc(ph||'')}">${esc(S.n[k]||'')}</textarea>`;
+const radio=(k,q,opts)=>`<span class="q">${q}</span><div class="chips">${opts.map((o,i)=>`<label><input type="radio" name="${k}" data-k="${k}" value="${esc(o)}" ${S.n[k]===o?'checked':''}><span>${o}</span></label>`).join('')}</div>`;
+const nav=(back,next,dis)=>`<div class="nav">${back?`<button type="button" data-go="${S.step-1}">← Back</button>`:'<span></span>'}${next?`<button type="button" class="pri" data-go="${S.step+1}" ${dis?'disabled':''}>${next} →</button>`:''}</div>`;
+const count=ph=>S.throws.filter(r=>r.step===ph).length;
+const THEORIES=['I am just not throwing accurately. The misses are random.','The water slows the dart down or pushes it off course.','The target is not really where it looks.','The target moves when the dart comes near.','My own theory (write it below).'];
+
+function renderPanel(){
+ const p=$('panel'),st=S.step,o=count('Observe');let h=`<h2>${STEPS[st].t}<small>${STEPS[st].j}</small></h2>`;
+ if(st===0){h+=`<p class="lead">You are a subject in an experiment like Charles Judd's (p.142). A target sits under the water. Your job is to hit it.</p>
+  <div class="tip"><b>What to do:</b> click on the target in the tank to throw a dart. You throw along your line of sight. Throw <b>at least 5 darts</b>. The target moves after each throw.</div>
+  <div class="meter" aria-label="${o} of 5 throws">${[0,1,2,3,4].map(i=>`<i class="${i<o?'on':''}"></i>`).join('')}</div>
+  <p class="lead">Look carefully. Where do the darts land? Is it the same every time? Look at the wooden stick in the water, too.</p>
+  ${ta('obs','What did you observe?','Describe only what you saw. Do not explain why yet.','Every time I aimed at the target, the dart…')}
+  ${nav(false,'Next: develop a theory',o<5)}${o<5?`<p class="lead">Throw ${5-o} more dart${5-o>1?'s':''} to continue.</p>`:''}`}
+ if(st===1){h+=`<p class="lead">A theory is a possible explanation for what you observed. It must be something you can test.</p>
+  ${radio('theoryChoice','Which explanation do you think is best?',THEORIES)}
+  ${ta('theory','Write your theory in your own words.','Use “because”.','The darts miss because…')}
+  ${ta('predict','Make a prediction.','If my theory is right, then when I ___, the dart will ___.','If my theory is right, then when I…')}
+  ${ta('whatif','Write one “what if” question you want to test.','Boser says “what if” questions help us see how a system works (p.152).','What if the tank had no water?')}
+  ${nav(true,'Next: test it')}`}
+ if(st===2){const t=count('Test'),conds=new Set(S.throws.filter(r=>r.step==='Test').map(r=>r.depth+'|'+r.water+'|'+r.cam)).size;
+  h+=`<p class="lead">Now you are the scientist. Use the controls under the tank to run experiments.</p>
+  <div class="tip"><b>Fair test rule:</b> change <b>one thing at a time</b> and keep everything else the same. Throw several darts in each condition so one lucky throw does not fool you.</div>
+  ${ta('plan','What will you change? What will you keep the same?','','First I will throw 3 darts with the water full. Then I will…')}
+  <p class="lead">Tests so far: <b>${t}</b> throws in <b>${conds}</b> different condition${conds===1?'':'s'}. Aim for at least 6 throws in 2 or more conditions.</p>
+  <h3>Ideas to try</h3><ul><li>Empty the water. Do you hit now?</li><li>Make the target deeper. Do you miss by more, or by less?</li><li>Turn on the underwater camera. What does it show?</li><li>Aim somewhere else on purpose. Where do you need to aim to hit?</li></ul>
+  ${ta('result','What happened? Did the results match your prediction?','Use numbers from the data log.','With the water empty, I hit… At 40 cm, I missed by…')}
+  ${nav(true,'Next: conclusion')}`}
+ if(st===3){const c=S.ch;
+  const n=S.n,rc=(l,v)=>`<p><b>${l}</b><br>${v?esc(v).replace(/\n/g,'<br>'):'<i>(not written)</i>'}</p>`;
+  h+=`<p class="lead">A conclusion says whether the evidence supports your theory, and why.</p>
+  <div class="recap"><h3>Your theory (Step 2)</h3>${rc('You chose:',n.theoryChoice)}${rc('Your theory:',n.theory)}${rc('Your prediction:',n.predict)}${rc('What you found in Step 3:',n.result)}
+  <button type="button" data-go="1">Edit my theory</button></div>
+  ${radio('support','Was your theory supported by the evidence?',['Supported','Partly supported','Not supported: I need a new theory'])}
+  ${ta('evidence','Evidence: which results support your answer?','Give throw numbers from the log.','In throws 9–11, the water was empty and I…')}
+  ${ta('reasoning','Reasoning: why does this evidence matter?','','This shows that…')}
+  <h3>Transfer challenge</h3><p>Judd moved the target to a new depth. Only the group who understood <i>why</i> could still hit it. Can you? The target will be at <b>35 cm</b>, with water and no camera. 3 darts.</p>
+  ${c.on?`<p class="big">${c.hits} / ${c.n}</p><p class="lead">Throw ${3-c.n} more.</p>`:c.done?`<p class="big">${c.hits} / 3 hits</p><button type="button" id="chBtn">Try the challenge again</button>`:`<button type="button" class="pri" id="chBtn">Start the challenge</button>`}
+  ${c.done?`<h3>What scientists know</h3>${S.revealed?science():`<button type="button" id="revBtn">Show the explanation</button>`}`:''}
+  ${S.revealed?ta('transfer','Judd\'s second group learned about refraction. Why could they hit the target at a new depth when the other group could not?','Use the ideas of surface features and deep features (pp.147–149).','Knowing the deep feature helps because…')+ta('next','Theorize, test, repeat: what would you test next?','','What if the water was salt water…'):''}
+  ${nav(true,'Next: report')}`}
+ if(st===4){h+=`<p class="lead">Check your report, then copy it and paste it where your teacher asks.</p><pre class="rep" id="rep"></pre>
+  <div class="nav"><button type="button" data-go="3">← Back</button><button type="button" class="pri" id="copyBtn">Copy report</button></div>
+  <p class="lead" id="copyMsg" aria-live="polite"></p>
+  <p><button type="button" id="resetBtn">Start over</button></p><div id="dlg"></div>`}
+ p.innerHTML=h;if(st===4)$('rep').textContent=report();
+ renderTabs();renderCtrl();
+}
+function science(){return`<div class="science"><p><b>Refraction 屈折.</b> Light bends when it passes from water into air. Your eyes think light travels in straight lines, so the target looks <b>higher and closer</b> than it really is. When you throw along your line of sight, the dart goes past the target.</p>
+ <p>The deeper the target, the bigger the difference. That is why aiming “a little lower” only works at one depth. The deep feature is the bending of light, not the number of centimetres.</p>
+ <p>Turn on <b>Light path</b> under the tank to see it. Look at the stick again, too.</p></div>`}
+function report(){const n=S.n,T=S.throws,hits=T.filter(r=>r.hit).length,c=S.ch;
+ return`SCIENTIFIC PROCESS LAB: THE UNDERWATER TARGET
+Name: ${S.name||'(not given)'}
+Throws: ${T.length} (${hits} hits)${c.done?`\nTransfer challenge (35 cm): ${c.hits}/3 hits`:''}
+
+1. OBSERVE
+${n.obs||'-'}
+
+2. THEORY
+Choice: ${n.theoryChoice||'-'}
+My theory: ${n.theory||'-'}
+Prediction: ${n.predict||'-'}
+What if: ${n.whatif||'-'}
+
+3. TEST
+Plan: ${n.plan||'-'}
+Results: ${n.result||'-'}
+Data:
+${T.map(r=>`#${r.i} ${r.step} | ${r.depth} cm | water ${r.water?'full':'empty'} | camera ${r.cam?'on':'off'} | target ${r.tx!=null?r.tx+' cm from you':'?'} | aim: ${aimText(r)} | ${resText(r)}`).join('\n')||'-'}
+
+4. CONCLUSION
+Supported? ${n.support||'-'}
+Evidence: ${n.evidence||'-'}
+Reasoning: ${n.reasoning||'-'}
+Transfer: ${n.transfer||'-'}
+Next test: ${n.next||'-'}`}
+function renderTabs(){$('tabs').innerHTML=STEPS.map((s,i)=>`<button type="button" role="tab" aria-selected="${i===S.step}" data-go="${i}" class="${i<S.step?'done':''}" ${i>0&&count('Observe')<5?'disabled':''}><span>${s.t}</span><small>${s.j.split(' · ')[0]}</small></button>`).join('')}
+function go(i){S.step=i;marks=[];lastAim=null;if(i<=1)setXt(rnd());save();updLive();renderPanel();draw();status(i<=1?'Click the target to throw.':i>=2?'Use the controls, then click to throw.':'','');scrollTo({top:0,behavior:'smooth'})}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&!b.disabled){go(+b.dataset.go);return}
+ if(e.target.id==='chBtn'){S.ch={on:true,n:0,hits:0,done:false};lastAim=null;setXt(rnd());save();renderPanel();draw();status('Challenge: the target is at 35 cm. Good luck!','')}
+ if(e.target.id==='revBtn'){S.revealed=true;S.rays=true;save();renderPanel();draw()}
+ if(e.target.id==='copyBtn'){navigator.clipboard.writeText(report()).then(()=>$('copyMsg').textContent='Copied. Paste it into your assignment.',()=>$('copyMsg').textContent='Copy did not work here. Select the text above and copy it.')}
+ if(e.target.id==='resetBtn'){$('dlg').innerHTML='<div class="dlg"><p>Delete all your answers and data?</p><button type="button" id="yesReset" class="pri">Yes, start over</button> <button type="button" id="noReset">Cancel</button></div>'}
+ if(e.target.id==='noReset')$('dlg').innerHTML='';
+ if(e.target.id==='yesReset'){const nm=S.name;S=structuredClone(blank);S.name=nm;save();renderLog();go(0)}
+});
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){S.n[k]=e.target.value;save()}if(e.target.id==='nm'){S.name=e.target.value;save()}});
+$('nm').value=S.name||'';updLive();
+renderLog();renderPanel();status(S.step<=1?'Click the target to throw.':'Use the controls, then click to throw.','');
+}
+</script>
+</body>
+</html>
